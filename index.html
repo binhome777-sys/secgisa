@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="보안기사">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0d0f">
+<title>정보보안기사 실기 합격전략</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Space+Mono:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0d0d0f;
+  --surface: #141417;
+  --surface2: #1e1e24;
+  --border: #2a2a35;
+  --accent: #e8c84a;
+  --accent-dim: rgba(232,200,74,.15);
+  --green: #4ae8a0;
+  --green-dim: rgba(74,232,160,.15);
+  --red: #e84a6a;
+  --red-dim: rgba(232,74,106,.15);
+  --blue: #4a9de8;
+  --blue-dim: rgba(74,157,232,.15);
+  --text: #f0ede8;
+  --muted: #6a6875;
+  --safe-top: env(safe-area-inset-top, 44px);
+  --safe-bottom: env(safe-area-inset-bottom, 34px);
+  --tab-h: 60px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width:100%; height:100%; overflow:hidden;
+  background:var(--bg); color:var(--text);
+  font-family:'Noto Sans KR', sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ─── STATUS BAR AREA ─── */
+.statusbar {
+  height: calc(var(--safe-top) + 0px);
+  background: var(--bg);
+  position: fixed; top:0; left:0; right:0; z-index:100;
+}
+
+/* ─── HEADER ─── */
+.app-header {
+  position:fixed; top:0; left:0; right:0; z-index:90;
+  padding-top: var(--safe-top);
+  background: rgba(13,13,15,.95);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 12px 20px 10px;
+}
+.header-left .app-badge {
+  font-family:'Space Mono',monospace; font-size:9px;
+  letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--accent); opacity:.8;
+  display:block; margin-bottom:2px;
+}
+.header-left .app-title {
+  font-family:'Noto Serif KR',serif;
+  font-size:18px; font-weight:900; letter-spacing:-.3px;
+  color:var(--text);
+}
+.header-left .app-title span { color:var(--accent); }
+.dday-chip {
+  background:var(--accent-dim); border:1px solid rgba(232,200,74,.4);
+  border-radius:20px; padding:6px 14px; text-align:center;
+  cursor:pointer;
+}
+.dday-num {
+  font-family:'Space Mono',monospace;
+  font-size:18px; font-weight:700; color:var(--accent); line-height:1;
+}
+.dday-label { font-size:9px; color:var(--accent); opacity:.7; }
+.dday-input-wrap {
+  display:none; flex-direction:column; align-items:flex-end; gap:4px;
+}
+.dday-input-wrap.show { display:flex; }
+.dday-input-wrap input[type=date] {
+  background:var(--surface2); border:1px solid var(--accent);
+  color:var(--text); padding:6px 10px; border-radius:8px;
+  font-size:13px; font-family:'Space Mono',monospace;
+  -webkit-appearance:none; width:155px;
+}
+.dday-input-wrap .close-date {
+  font-size:10px; color:var(--muted); cursor:pointer; padding:2px 4px;
+}
+
+/* ─── SCROLL CONTAINER ─── */
+.scroll-wrap {
+  position:fixed; top:0; bottom: calc(var(--tab-h) + var(--safe-bottom));
+  left:0; right:0;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding-top: calc(var(--safe-top) + 66px);
+}
+.screen { display:none; padding:16px 16px 24px; min-height:100%; }
+.screen.active { display:block; }
+
+/* ─── BOTTOM TAB BAR ─── */
+.tab-bar {
+  position:fixed; bottom:0; left:0; right:0; z-index:90;
+  background: rgba(13,13,15,.97);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top:1px solid var(--border);
+  padding-bottom: var(--safe-bottom);
+  display:flex;
+}
+.tab-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:8px 0; cursor:pointer; border:none; background:none;
+  transition: transform .1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.tab-item:active { transform:scale(.92); }
+.tab-icon { font-size:22px; line-height:1; }
+.tab-label {
+  font-size:10px; font-weight:500; margin-top:3px;
+  color:var(--muted); letter-spacing:.3px;
+  transition:color .2s;
+}
+.tab-item.active .tab-label { color:var(--accent); }
+.tab-dot {
+  width:4px; height:4px; border-radius:50%; background:var(--accent);
+  margin-top:3px; opacity:0; transition:opacity .2s;
+}
+.tab-item.active .tab-dot { opacity:1; }
+
+/* ─── CARDS & SECTIONS ─── */
+.section-title {
+  font-family:'Noto Serif KR',serif;
+  font-size:20px; font-weight:900; margin-bottom:4px; letter-spacing:-.3px;
+}
+.section-title span { color:var(--accent); }
+.section-sub { font-size:12px; color:var(--muted); margin-bottom:18px; line-height:1.5; }
+
+.card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:16px; margin-bottom:12px;
+  overflow:hidden; position:relative;
+}
+.card-label {
+  font-family:'Space Mono',monospace; font-size:9px;
+  letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--muted); margin-bottom:10px;
+  display:flex; align-items:center; gap:6px;
+}
+.card-label::before { content:''; display:block; width:12px; height:1px; background:var(--muted); }
+
+/* ─── PROGRESS ─── */
+.prog-row { margin-bottom:12px; }
+.prog-row:last-child { margin-bottom:0; }
+.prog-head { display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; }
+.prog-head .prog-title { font-weight:500; }
+.prog-head .prog-val { font-family:'Space Mono',monospace; color:var(--accent); }
+.prog-track { background:var(--surface2); border-radius:3px; height:5px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:3px; transition:width .7s cubic-bezier(.4,0,.2,1); }
+.fill-y { background: linear-gradient(90deg,#c8a030,#e8c84a); }
+.fill-g { background: linear-gradient(90deg,#30c878,#4ae8a0); }
+
+/* ─── STAT CHIPS ─── */
+.stat-row { display:flex; gap:8px; margin-bottom:16px; }
+.stat-chip {
+  flex:1; background:var(--surface2); border-radius:10px;
+  padding:12px 8px; text-align:center;
+}
+.stat-n { font-family:'Space Mono',monospace; font-size:22px; font-weight:700; color:var(--accent); line-height:1; }
+.stat-l { font-size:10px; color:var(--muted); margin-top:3px; }
+
+/* ─── NOTICE ─── */
+.notice {
+  background: var(--accent-dim); border:1px solid rgba(232,200,74,.25);
+  border-radius:10px; padding:12px 14px;
+  font-size:12px; line-height:1.7; color:#ccc; margin-bottom:16px;
+}
+.notice strong { color:var(--accent); }
+
+/* ─── PHASE PILLS ─── */
+.phase-row { display:flex; gap:8px; margin-bottom:16px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+.phase-row::-webkit-scrollbar { display:none; }
+.phase-pill {
+  flex:0 0 auto; border-radius:12px; padding:12px 16px; min-width:140px;
+}
+.phase-pill.p1 { background:var(--accent-dim); border:1px solid rgba(232,200,74,.3); }
+.phase-pill.p2 { background:var(--green-dim); border:1px solid rgba(74,232,160,.3); }
+.phase-pill.p3 { background:var(--blue-dim); border:1px solid rgba(74,157,232,.3); }
+.pp-num { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:1px; opacity:.6; }
+.pp-name { font-size:13px; font-weight:700; margin:3px 0 2px; }
+.pp-period { font-size:10px; opacity:.6; }
+
+/* ─── DAY PLANS ─── */
+.day-item {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; margin-bottom:8px; overflow:hidden;
+}
+.day-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:13px 14px; cursor:pointer;
+}
+.day-head-left { display:flex; align-items:center; gap:10px; }
+.day-num-badge {
+  font-family:'Space Mono',monospace; font-size:10px; font-weight:700;
+  background:var(--surface2); color:var(--accent);
+  border-radius:6px; padding:4px 7px;
+}
+.day-title-text { font-size:13px; font-weight:500; }
+.day-phase-tag {
+  font-size:10px; padding:3px 8px; border-radius:6px; flex-shrink:0;
+}
+.pt1 { background:var(--accent-dim); color:var(--accent); }
+.pt2 { background:var(--green-dim); color:var(--green); }
+.pt3 { background:var(--blue-dim); color:var(--blue); }
+.chevron { font-size:12px; color:var(--muted); transition:transform .25s; margin-left:6px; }
+.day-item.open .chevron { transform:rotate(90deg); }
+.day-body { display:none; padding:0 14px 12px; border-top:1px solid var(--border); }
+.day-item.open .day-body { display:block; }
+.task-item {
+  display:flex; align-items:flex-start; gap:10px;
+  padding:9px 0; border-bottom:1px solid rgba(42,42,53,.8);
+}
+.task-item:last-child { border:none; padding-bottom:0; }
+.task-cb {
+  width:18px; height:18px; border-radius:5px;
+  border:1.5px solid var(--border); background:transparent;
+  cursor:pointer; flex-shrink:0; margin-top:1px;
+  appearance:none; -webkit-appearance:none;
+  transition:all .15s; position:relative;
+}
+.task-cb:checked { background:var(--green); border-color:var(--green); }
+.task-cb:checked::after {
+  content:'✓'; position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  color:#000; font-size:11px; font-weight:700;
+}
+.task-cb:checked + .task-tag + .task-text { color:var(--muted); text-decoration:line-through; }
+.task-cb:checked ~ .task-text { color:var(--muted); text-decoration:line-through; }
+.task-tag {
+  font-family:'Space Mono',monospace; font-size:8px;
+  padding:2px 5px; border-radius:4px; flex-shrink:0; margin-top:2px;
+}
+.tt-l { background:var(--accent-dim); color:var(--accent); }
+.tt-q { background:var(--red-dim); color:var(--red); }
+.tt-c { background:var(--blue-dim); color:var(--blue); }
+.tt-r { background:var(--green-dim); color:var(--green); }
+.task-text { font-size:12px; line-height:1.5; flex:1; }
+
+/* ─── LECTURE TRACKER ─── */
+.lec-stat-row { display:flex; gap:8px; margin-bottom:12px; }
+.lec-stat {
+  flex:1; background:var(--surface2); border-radius:8px;
+  padding:10px; text-align:center;
+}
+.lec-stat-n { font-family:'Space Mono',monospace; font-size:18px; color:var(--accent); font-weight:700; }
+.lec-stat-l { font-size:10px; color:var(--muted); margin-top:2px; }
+
+.lec-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap:5px; margin-bottom:12px;
+}
+.lec-cell {
+  aspect-ratio:1; border-radius:7px;
+  border:1px solid var(--border);
+  background:var(--surface2);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Mono',monospace; font-size:9px; color:var(--muted);
+  cursor:pointer; transition:all .12s; position:relative;
+  -webkit-tap-highlight-color:transparent;
+}
+.lec-cell:active { transform:scale(.88); }
+.lec-cell.done {
+  background:var(--accent); border-color:var(--accent);
+  color:#000; font-weight:700;
+}
+.lec-cell.done::after {
+  content:''; position:absolute; inset:0; border-radius:6px;
+  background:rgba(255,255,255,.08);
+}
+
+.lec-btn-row { display:flex; gap:8px; }
+.btn-primary {
+  flex:1; background:var(--accent); border:none; color:#000;
+  font-family:'Noto Sans KR',sans-serif; font-weight:700;
+  font-size:13px; padding:12px; border-radius:10px;
+  cursor:pointer; transition:all .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-primary:active { transform:scale(.96); opacity:.9; }
+.btn-secondary {
+  background:var(--surface2); border:1px solid var(--border); color:var(--muted);
+  font-family:'Noto Sans KR',sans-serif; font-size:13px;
+  padding:12px 16px; border-radius:10px; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-secondary:active { transform:scale(.96); }
+
+/* ─── FLASH CARDS ─── */
+.fc-filter {
+  display:flex; gap:6px; overflow-x:auto; padding-bottom:6px;
+  margin-bottom:14px; scrollbar-width:none;
+}
+.fc-filter::-webkit-scrollbar { display:none; }
+.fc-filt-btn {
+  flex:0 0 auto; background:var(--surface); border:1px solid var(--border);
+  color:var(--muted); font-size:11px; padding:6px 12px; border-radius:20px;
+  cursor:pointer; font-family:'Noto Sans KR',sans-serif;
+  transition:all .15s; white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+.fc-filt-btn.active { border-color:var(--accent); color:var(--accent); background:var(--accent-dim); }
+.fc-filt-btn:active { transform:scale(.94); }
+
+.fc-section { margin-bottom:20px; }
+.fc-section-head {
+  display:flex; align-items:center; gap:8px; margin-bottom:10px;
+}
+.fc-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.fc-cat-name { font-size:13px; font-weight:700; }
+.fc-progress-text {
+  font-family:'Space Mono',monospace; font-size:10px;
+  color:var(--muted); margin-left:auto;
+}
+
+.flash-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; margin-bottom:10px;
+  cursor:pointer; overflow:hidden;
+  transition:border-color .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.flash-card.memorized { border-color:rgba(74,232,160,.35); }
+.fc-front {
+  padding:16px;
+  display:flex; align-items:flex-start; gap:10px;
+}
+.fc-status-dot {
+  width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:5px;
+  transition:background .2s;
+}
+.fc-q { font-size:13px; font-weight:600; line-height:1.6; flex:1; }
+.fc-tap-hint { font-family:'Space Mono',monospace; font-size:9px; color:var(--muted); padding:0 16px 12px; }
+.fc-answer {
+  max-height:0; overflow:hidden;
+  transition:max-height .35s cubic-bezier(.4,0,.2,1);
+  border-top:0 solid var(--border);
+}
+.flash-card.open .fc-answer {
+  max-height:400px;
+  border-top-width:1px;
+}
+.fc-answer-inner { padding:14px 16px; }
+.fc-a {
+  font-size:12px; line-height:1.8; color:#c8c5c0;
+  border-left:3px solid var(--green); padding-left:10px;
+  white-space:pre-line;
+}
+.fc-actions { display:flex; gap:8px; margin-top:12px; }
+.fc-btn-done {
+  flex:1; background:var(--green-dim); border:1px solid rgba(74,232,160,.3);
+  color:var(--green); font-size:12px; font-weight:700;
+  padding:9px; border-radius:8px; cursor:pointer;
+  font-family:'Noto Sans KR',sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.fc-btn-redo {
+  flex:1; background:var(--surface2); border:1px solid var(--border);
+  color:var(--muted); font-size:12px;
+  padding:9px; border-radius:8px; cursor:pointer;
+  font-family:'Noto Sans KR',sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ─── TIPS ─── */
+.tip-card {
+  border-radius:14px; padding:16px; margin-bottom:10px;
+  border-left:3px solid var(--accent); background:var(--surface);
+  border:1px solid var(--border); border-left:3px solid var(--accent);
+}
+.tip-card.green { border-left-color:var(--green); }
+.tip-card.blue  { border-left-color:var(--blue); }
+.tip-card.red   { border-left-color:var(--red); }
+.tip-card-title { font-size:14px; font-weight:700; margin-bottom:7px; }
+.tip-card-text { font-size:12px; line-height:1.8; color:#b0adb0; }
+.tip-card-text strong { color:var(--text); }
+
+.priority-list { list-style:none; }
+.priority-item {
+  display:flex; align-items:center; gap:10px;
+  padding:11px 0; border-bottom:1px solid var(--border);
+}
+.priority-item:last-child { border:none; }
+.pri-rank { font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); font-weight:700; width:20px; flex-shrink:0; }
+.pri-info { flex:1; }
+.pri-name { font-size:12px; font-weight:600; margin-bottom:3px; }
+.pri-keywords { font-size:10px; color:var(--muted); line-height:1.4; }
+.pri-bar-wrap { width:60px; flex-shrink:0; }
+.pri-bar-track { background:var(--surface2); border-radius:2px; height:4px; overflow:hidden; }
+.pri-bar-fill { height:100%; border-radius:2px; }
+
+/* ─── INSTALL BANNER ─── */
+.install-banner {
+  position:fixed; top: calc(var(--safe-top) + 72px); left:12px; right:12px; z-index:200;
+  background: rgba(28,28,34,.98);
+  border:1px solid rgba(232,200,74,.4); border-radius:14px;
+  padding:14px 16px; display:none;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+  animation: slideDown .3s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:none} }
+.install-banner.show { display:block; }
+.install-title { font-size:13px; font-weight:700; color:var(--accent); margin-bottom:4px; }
+.install-steps { font-size:11px; color:#b0adb0; line-height:1.8; }
+.install-steps span { color:var(--text); font-weight:600; }
+.install-close {
+  position:absolute; top:10px; right:12px;
+  background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* ─── TOAST ─── */
+.toast {
+  position:fixed; bottom: calc(var(--tab-h) + var(--safe-bottom) + 16px);
+  left:50%; transform:translateX(-50%) translateY(20px);
+  background:rgba(40,40,50,.97); border:1px solid var(--border);
+  color:var(--text); font-size:12px; padding:9px 18px;
+  border-radius:20px; z-index:300; opacity:0;
+  transition:all .3s; white-space:nowrap;
+  backdrop-filter:blur(10px);
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <span class="app-badge">정보보안기사 실기</span>
+      <div class="app-title"><span>합격</span>전략 플래너</div>
+    </div>
+    <div>
+      <div class="dday-chip" id="ddayChip" onclick="toggleDateInput()">
+        <div class="dday-num" id="ddayNum">D-?</div>
+        <div class="dday-label">시험일 탭하여 설정</div>
+      </div>
+      <div class="dday-input-wrap" id="dateInputWrap">
+        <input type="date" id="examDateInput" onchange="onDateChange(this.value)">
+        <span class="close-date" onclick="toggleDateInput()">닫기 ×</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCROLL CONTAINER -->
+<div class="scroll-wrap" id="scrollWrap">
+
+  <!-- ══════ SCREEN 1: 대시보드 ══════ -->
+  <div class="screen active" id="screen-dash">
+    <div class="section-title">3단계 <span>합격 로드맵</span></div>
+    <div class="section-sub">합격후기 분석 기반 · 16일 완강 + 기출 + 암기</div>
+
+    <div class="notice">
+      🔥 <strong>빈출 순위:</strong> 네트워크보안 ≥ 시스템보안 > 앱보안 > 보안관리 > 법규<br>
+      기출 패턴이 반복되므로 <strong>이해 기반 서술 연습</strong>이 핵심입니다.
+    </div>
+
+    <!-- Overall Stats -->
+    <div class="stat-row">
+      <div class="stat-chip"><div class="stat-n" id="d_lecDone">0</div><div class="stat-l">완강</div></div>
+      <div class="stat-chip"><div class="stat-n">139</div><div class="stat-l">총 강의</div></div>
+      <div class="stat-chip"><div class="stat-n" id="d_cardDone">0</div><div class="stat-l">암기카드</div></div>
+      <div class="stat-chip"><div class="stat-n">60</div><div class="stat-l">총 카드</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">전체 진도</div>
+      <div class="prog-row">
+        <div class="prog-head">
+          <span class="prog-title">강의 완료율</span>
+          <span class="prog-val" id="d_lecPct">0%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill fill-y" id="d_lecBar" style="width:0%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-head">
+          <span class="prog-title">카드 암기율</span>
+          <span class="prog-val" id="d_cardPct">0%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill fill-g" id="d_cardBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Phase pills -->
+    <div class="phase-row">
+      <div class="phase-pill p1">
+        <div class="pp-num">PHASE 01</div>
+        <div class="pp-name">🎬 완강 집중기</div>
+        <div class="pp-period">Day 1–16 · 139강 완주</div>
+      </div>
+      <div class="phase-pill p2">
+        <div class="pp-num">PHASE 02</div>
+        <div class="pp-name">📝 기출 실전기</div>
+        <div class="pp-period">Day 17–25 · 5개년 정복</div>
+      </div>
+      <div class="phase-pill p3">
+        <div class="pp-num">PHASE 03</div>
+        <div class="pp-name">🔁 최종 암기기</div>
+        <div class="pp-period">Day 26~ · 키워드 완성</div>
+      </div>
+    </div>
+
+    <!-- Day plans -->
+    <div id="dayList"></div>
+  </div>
+
+  <!-- ══════ SCREEN 2: 강의 트래커 ══════ -->
+  <div class="screen" id="screen-lec">
+    <div class="section-title">🎬 강의 <span>트래커</span></div>
+    <div class="section-sub">139강을 16일간 완주하세요 · 하루 약 9강</div>
+
+    <div class="lec-stat-row">
+      <div class="lec-stat"><div class="lec-stat-n" id="l_done">0</div><div class="lec-stat-l">완료</div></div>
+      <div class="lec-stat"><div class="lec-stat-n" id="l_remain">139</div><div class="lec-stat-l">남은 강의</div></div>
+      <div class="lec-stat"><div class="lec-stat-n" id="l_pct">0%</div><div class="lec-stat-l">달성률</div></div>
+    </div>
+
+    <div class="card" style="padding-bottom:4px;">
+      <div class="card-label">진도율</div>
+      <div class="prog-row">
+        <div class="prog-head">
+          <span class="prog-title" id="l_label">0 / 139강</span>
+          <span class="prog-val" id="l_pct2">0%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill fill-y" id="l_bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="lec-btn-row" style="margin-bottom:12px;">
+      <button class="btn-primary" onclick="markNextChunk()">오늘 목표 9강 체크</button>
+      <button class="btn-secondary" onclick="clearLec()">초기화</button>
+    </div>
+
+    <div class="lec-grid" id="lecGrid"></div>
+  </div>
+
+  <!-- ══════ SCREEN 3: 플래시카드 ══════ -->
+  <div class="screen" id="screen-cards">
+    <div class="section-title">🃏 <span>핵심 카드</span></div>
+    <div class="section-sub">탭하여 펼치기 · 암기 완료한 카드 체크</div>
+
+    <div class="fc-filter" id="fcFilter">
+      <button class="fc-filt-btn active" onclick="filterFC('all',this)">전체</button>
+      <button class="fc-filt-btn" onclick="filterFC('net',this)">🌐 네트워크</button>
+      <button class="fc-filt-btn" onclick="filterFC('sys',this)">🖥 시스템</button>
+      <button class="fc-filt-btn" onclick="filterFC('app',this)">📱 앱보안</button>
+      <button class="fc-filt-btn" onclick="filterFC('mgmt',this)">📋 보안관리</button>
+      <button class="fc-filt-btn" onclick="filterFC('law',this)">⚖️ 법규</button>
+    </div>
+
+    <div id="fcList"></div>
+  </div>
+
+  <!-- ══════ SCREEN 4: 합격전략 ══════ -->
+  <div class="screen" id="screen-tips">
+    <div class="section-title">💡 <span>합격전략</span></div>
+    <div class="section-sub">합격후기 종합 분석 · 핵심만 정리</div>
+
+    <div class="tip-card">
+      <div class="tip-card-title">🔥 빈출 과목 집중 공략</div>
+      <div class="tip-card-text">
+        네트워크보안(DDoS/IDS/IPSec) &gt; 시스템보안 &gt; 보안법규 순으로 출제됩니다.
+        기출 50% 이상이 상위 10개 분야에서 <strong>반복 출제</strong>됩니다.
+      </div>
+    </div>
+    <div class="tip-card green">
+      <div class="tip-card-title">📖 이해 기반 서술 연습</div>
+      <div class="tip-card-text">
+        서술형 4문항(48점)이 당락을 결정합니다. 단순 암기보다
+        <strong>개념 이해 → 자신의 언어로 서술</strong>하는 연습이 필수입니다.
+        키워드를 반드시 포함시켜야 부분점수를 받습니다.
+      </div>
+    </div>
+    <div class="tip-card blue">
+      <div class="tip-card-title">🔄 기출 3회독 이상</div>
+      <div class="tip-card-text">
+        동일 유형이 반복 출제됩니다. <strong>최근 5개년 기출을 3회독</strong>하고
+        틀린 문제는 별도 표시해 집중 복습하세요.
+      </div>
+    </div>
+    <div class="tip-card red">
+      <div class="tip-card-title">⚠️ 시험 당일 전략</div>
+      <div class="tip-card-text">
+        총 180분 · <strong>단답형(36점) → 서술형(48점) → 실무형(16점)</strong> 순으로 배분.
+        모르는 문제도 관련 키워드 최대한 작성. 빈칸 제출은 절대 금지!
+      </div>
+    </div>
+
+    <!-- Priority table -->
+    <div class="card" style="margin-top:4px;">
+      <div class="card-label">빈출 분야 우선순위</div>
+      <ul class="priority-list">
+        <li class="priority-item">
+          <span class="pri-rank">01</span>
+          <div class="pri-info">
+            <div class="pri-name" style="color:var(--red)">네트워크보안</div>
+            <div class="pri-keywords">DDoS/DrDoS · IDS오탐/미탐 · IPSec AH/ESP · 방화벽</div>
+          </div>
+          <div class="pri-bar-wrap"><div class="pri-bar-track"><div class="pri-bar-fill" style="width:90%;background:var(--red)"></div></div></div>
+        </li>
+        <li class="priority-item">
+          <span class="pri-rank">02</span>
+          <div class="pri-info">
+            <div class="pri-name" style="color:var(--blue)">시스템보안</div>
+            <div class="pri-keywords">SetUID/GID · passwd/shadow · PAM · 버퍼오버플로우</div>
+          </div>
+          <div class="pri-bar-wrap"><div class="pri-bar-track"><div class="pri-bar-fill" style="width:75%;background:var(--blue)"></div></div></div>
+        </li>
+        <li class="priority-item">
+          <span class="pri-rank">03</span>
+          <div class="pri-info">
+            <div class="pri-name" style="color:var(--accent)">어플리케이션</div>
+            <div class="pri-keywords">XSS 3유형 · SQL Injection · DNS캐시오염 · SSL/TLS</div>
+          </div>
+          <div class="pri-bar-wrap"><div class="pri-bar-track"><div class="pri-bar-fill" style="width:70%;background:var(--accent)"></div></div></div>
+        </li>
+        <li class="priority-item">
+          <span class="pri-rank">04</span>
+          <div class="pri-info">
+            <div class="pri-name" style="color:var(--green)">정보보호관리</div>
+            <div class="pri-keywords">CIA Triad · 위험관리 · BCP/BIA · DAC/MAC/RBAC</div>
+          </div>
+          <div class="pri-bar-wrap"><div class="pri-bar-track"><div class="pri-bar-fill" style="width:65%;background:var(--green)"></div></div></div>
+        </li>
+        <li class="priority-item">
+          <span class="pri-rank">05</span>
+          <div class="pri-info">
+            <div class="pri-name" style="color:#b44ae8">보안법규</div>
+            <div class="pri-keywords">개인정보보호법 · ISMS-P · 데이터3법 · 안전성확보조치</div>
+          </div>
+          <div class="pri-bar-wrap"><div class="pri-bar-track"><div class="pri-bar-fill" style="width:55%;background:#b44ae8"></div></div></div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Install guide -->
+    <div class="card" style="margin-top:4px; border-color:rgba(232,200,74,.3);">
+      <div class="card-label">📲 홈 화면에 추가하는 방법</div>
+      <div style="font-size:12px;line-height:1.9;color:#b0adb0;">
+        1. Safari에서 이 페이지를 여세요<br>
+        2. 하단 <strong style="color:var(--text)">공유 버튼 (□↑)</strong> 탭<br>
+        3. <strong style="color:var(--text)">"홈 화면에 추가"</strong> 선택<br>
+        4. "추가" 탭 → 아이콘이 생성됩니다 ✅<br>
+        <span style="color:var(--muted);font-size:10px;">* 오프라인에서도 작동합니다</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /scroll-wrap -->
+
+<!-- BOTTOM TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-item active" id="tab-dash" onclick="goScreen('dash',this)">
+    <div class="tab-icon">📅</div>
+    <div class="tab-label">계획</div>
+    <div class="tab-dot"></div>
+  </button>
+  <button class="tab-item" id="tab-lec" onclick="goScreen('lec',this)">
+    <div class="tab-icon">🎬</div>
+    <div class="tab-label">강의</div>
+    <div class="tab-dot"></div>
+  </button>
+  <button class="tab-item" id="tab-cards" onclick="goScreen('cards',this)">
+    <div class="tab-icon">🃏</div>
+    <div class="tab-label">카드</div>
+    <div class="tab-dot"></div>
+  </button>
+  <button class="tab-item" id="tab-tips" onclick="goScreen('tips',this)">
+    <div class="tab-icon">💡</div>
+    <div class="tab-label">전략</div>
+    <div class="tab-dot"></div>
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ DATA ══
+const DAYS = [
+  {d:1,ph:1,t:"네트워크보안 기초",r:[1,9],tasks:["강의 1~9강 수강","OSI 7계층 & TCP/IP 정리","네트워크 프로토콜 키워드 노트"]},
+  {d:2,ph:1,t:"네트워크 공격 유형",r:[10,18],tasks:["강의 10~18강 수강","DDoS/DrDoS 공격 유형 정리","IDS/IPS 오탐·미탐 개념 숙지"]},
+  {d:3,ph:1,t:"IPSec & 방화벽",r:[19,27],tasks:["강의 19~27강 수강","IPSec AH·ESP 동작 순서","방화벽 정책 유형 키워드"]},
+  {d:4,ph:1,t:"시스템보안 기초",r:[28,36],tasks:["강의 28~36강 수강","리눅스 파일 권한 체계","passwd/shadow 파일 구조"]},
+  {d:5,ph:1,t:"시스템 취약점·악성코드",r:[37,45],tasks:["강의 37~45강 수강","SetUID/SetGID 특수비트 정리","악성코드 유형별 특징"]},
+  {d:6,ph:1,t:"어플리케이션 보안 1",r:[46,54],tasks:["강의 46~54강 수강","XSS 유형 3가지 정리","SQL Injection 공격·대응"]},
+  {d:7,ph:1,t:"어플리케이션 보안 2",r:[55,63],tasks:["강의 55~63강 수강","DNS 보안 (캐시 오염·DNSSEC)","하트블리드·SSRF 개념"]},
+  {d:8,ph:1,t:"웹·DB 보안",r:[64,72],tasks:["강의 64~72강 수강","Apache 설정 주요 지시어","DB 권한 관리 & SQL 보안"]},
+  {d:9,ph:1,t:"암호학 기초",r:[73,81],tasks:["강의 73~81강 수강","대칭키·비대칭키 비교","SSL/TLS 핸드셰이크 순서"]},
+  {d:10,ph:1,t:"접근통제·인증",r:[82,90],tasks:["강의 82~90강 수강","DAC/MAC/RBAC 비교 정리","BLP·BIBA 모델 특성"]},
+  {d:11,ph:1,t:"정보보안 일반",r:[91,99],tasks:["강의 91~99강 수강","위험관리 3요소 정리","위험분석 방법론"]},
+  {d:12,ph:1,t:"업무연속성·재해복구",r:[100,108],tasks:["강의 100~108강 수강","BCP·BIA·RTO·RPO 정의 암기","재해복구 전략 유형"]},
+  {d:13,ph:1,t:"보안법규 1",r:[109,117],tasks:["강의 109~117강 수강","개인정보보호법 주요 조항","개인정보 안전성 확보조치"]},
+  {d:14,ph:1,t:"보안법규 2 - ISMS",r:[118,126],tasks:["강의 118~126강 수강","ISMS-P 인증 체계","정보통신망법 주요 조항"]},
+  {d:15,ph:1,t:"보안법규 3 + 종합",r:[127,133],tasks:["강의 127~133강 수강","데이터3법 비교 정리","전자서명법·클라우드 관련"]},
+  {d:16,ph:1,t:"완강 마무리 + 복습 🎉",r:[134,139],tasks:["강의 134~139강 완강!","전 과목 키워드 1차 복습","취약 파트 체크"]},
+  {d:17,ph:2,t:"기출 1회 - 네트워크",r:null,tasks:["기출 1회차 네트워크 파트","오답노트 작성","플래시카드 복습"]},
+  {d:18,ph:2,t:"기출 1회 - 시스템·앱",r:null,tasks:["기출 1회차 시스템/앱 파트","오답노트 작성","관련 카드 복습"]},
+  {d:19,ph:2,t:"기출 1회 - 관리·법규",r:null,tasks:["기출 1회차 관리/법규 파트","오답노트 작성","법규 키워드 집중 암기"]},
+  {d:20,ph:2,t:"기출 2~3회 집중",r:null,tasks:["기출 2회차 전체","기출 3회차 전체","반복 출제 패턴 표시"]},
+  {d:21,ph:2,t:"기출 4~5회 + 서술 연습",r:null,tasks:["기출 4·5회차 전체","서술형 문제 직접 작성","키워드 포함 서술 연습"]},
+  {d:22,ph:2,t:"오답 집중 복습",r:null,tasks:["5개년 오답 재풀기","취약 파트 교재 재확인","서술형 답안 틀 만들기"]},
+  {d:23,ph:2,t:"예상문제 풀이 1",r:null,tasks:["예상문제 세트 1 풀기","채점 및 오답 분석","키워드 카드 추가"]},
+  {d:24,ph:2,t:"예상문제 풀이 2",r:null,tasks:["예상문제 세트 2 풀기","채점 및 오답 분석","보안법규 조문 점검"]},
+  {d:25,ph:2,t:"기출 약점 보완",r:null,tasks:["틀린 유형 집중 공략","전 과목 핵심 키워드 점검","시험 시간 배분 시뮬레이션"]},
+  {d:26,ph:3,t:"플래시카드 1회전",r:null,tasks:["모든 카드 1회전","모르는 카드 별도 표시","취약 키워드 노트"]},
+  {d:27,ph:3,t:"네트워크·시스템 최종",r:null,tasks:["네트워크 핵심 10개 키워드","시스템 핵심 10개 키워드","서술형 소리내어 연습"]},
+  {d:28,ph:3,t:"앱보안·암호학 최종",r:null,tasks:["앱보안 핵심 키워드","암호 알고리즘 비교표","실무형 유형 확인"]},
+  {d:29,ph:3,t:"보안관리·법규 최종",r:null,tasks:["법규 핵심만 압축 암기","ISMS-P 인증기준 요약","위험관리 프로세스 순서"]},
+  {d:30,ph:3,t:"시험 전날 최종 점검 🌙",r:null,tasks:["카드 전체 빠르게 훑기","서술형 키워드 최종 확인","준비물 챙기기·충분한 수면"]},
+];
+
+const CARDS = [
+  {id:'n1',cat:'net',cn:'네트워크보안',q:'DDoS와 DrDoS(Distributed Reflection DoS)의 차이점은?',a:'DDoS: 좀비PC가 직접 피해자 공격\nDrDoS: 출발지 IP를 피해자로 위조 → 정상 서버(반사체)로부터 증폭된 응답이 피해자에게 향함\n공격자가 노출되지 않는 것이 핵심 특징'},
+  {id:'n2',cat:'net',cn:'네트워크보안',q:'IDS의 오탐(FP)과 미탐(FN)을 설명하시오.',a:'오탐(False Positive): 정상 트래픽을 공격으로 잘못 탐지 → 가용성 저하 위험\n미탐(False Negative): 실제 공격을 정상으로 잘못 판단 → 보안 위협 방치\n탐지율↑이면 오탐률↑, 탐지율↓이면 미탐률↑ 트레이드오프'},
+  {id:'n3',cat:'net',cn:'네트워크보안',q:'IPSec AH와 ESP의 차이점은?',a:'AH(Authentication Header)\n- 인증·무결성 제공, 암호화 없음\n- IP 헤더 포함하여 인증\n\nESP(Encapsulating Security Payload)\n- 인증·무결성·기밀성(암호화) 모두 제공\n- IP 헤더 인증 제외(전송모드)\n→ 실무에서 기밀성 필요 시 ESP 사용'},
+  {id:'n4',cat:'net',cn:'네트워크보안',q:'SYN Flooding 공격 원리와 대응 방법은?',a:'원리: 위조 IP로 SYN 패킷 대량 전송 → 서버 반연결 큐(Half-Open Queue) 고갈 → 정상 연결 불가\n\n대응: SYN Cookie 적용, 접속 임계값 설정, 방화벽 필터링, 타임아웃 단축'},
+  {id:'n5',cat:'net',cn:'네트워크보안',q:'Promiscuous Mode(무차별 모드)란?',a:'자신에게 오지 않은 패킷도 모두 수신하는 NIC 동작 모드\n→ 스니핑(Sniffing) 공격의 핵심 메커니즘\n탐지방법: ifconfig에서 PROMISC 플래그 확인'},
+  {id:'n6',cat:'net',cn:'네트워크보안',q:'방화벽 3가지 유형 비교: 패킷필터링 / 상태기반 / 애플리케이션',a:'패킷 필터링: IP/Port 규칙, 빠르지만 상태 추적 불가\n상태기반(Stateful): 세션 상태 테이블로 연결 추적\n애플리케이션(프록시): L7 분석, 가장 안전하나 성능 오버헤드'},
+  {id:'s1',cat:'sys',cn:'시스템보안',q:'/etc/passwd와 /etc/shadow 파일의 차이점은?',a:'/etc/passwd: 계정 기본 정보, 모든 사용자 읽기 가능\n  형식: 사용자명:x:UID:GID:설명:홈:쉘\n  x = 패스워드를 shadow로 위임\n\n/etc/shadow: 암호화 패스워드 저장, root만 읽기 가능\n  패스워드 유효기간·잠금 정보 포함'},
+  {id:'s2',cat:'sys',cn:'시스템보안',q:'SetUID·SetGID·Sticky Bit 개념과 보안 위험은?',a:'SetUID(4000): 실행 시 파일 소유자 권한으로 동작\n  예: /usr/bin/passwd\nSetGID(2000): 실행 시 그룹 소유자 권한\nSticky Bit(1000): 디렉토리에서 소유자만 삭제 가능\n  예: /tmp\n\n보안위험: SetUID root 파일이 취약하면 권한상승 공격 가능'},
+  {id:'s3',cat:'sys',cn:'시스템보안',q:'Buffer Overflow 공격 원리와 대응은?',a:'원리: 입력값이 버퍼 초과 → 스택 반환주소 덮어씀 → 공격자 코드 실행\n\n대응:\n① 스택 가드(Canary 값)\n② ASLR(주소공간 배치 무작위화)\n③ NX bit(실행 불가 스택)\n④ 안전한 함수 사용(strncpy 등)'},
+  {id:'s4',cat:'sys',cn:'시스템보안',q:'접근통제 DAC, MAC, RBAC 차이점은?',a:'DAC(임의 접근): 자원 소유자가 권한 부여, 유연하나 트로이목마 취약\nMAC(강제 접근): 보안등급 기반 시스템 강제 통제, BLP·BIBA 모델\nRBAC(역할 기반): 직책/역할에 권한 부여, 기업환경 적합'},
+  {id:'s5',cat:'sys',cn:'시스템보안',q:'BLP 모델과 BIBA 모델의 보안 원칙은?',a:'BLP(기밀성 보호 모델):\n- No Read Up: 낮은 등급 → 높은 등급 읽기 불가\n- No Write Down: 높은 등급 → 낮은 등급 쓰기 불가\n\nBIBA(무결성 보호 모델, BLP의 반대):\n- No Read Down: 높은 무결성 → 낮은 무결성 읽기 불가\n- No Write Up: 낮은 무결성 → 높은 무결성 쓰기 불가'},
+  {id:'a1',cat:'app',cn:'어플리케이션보안',q:'XSS 3가지 유형을 설명하시오.',a:'반사형(Reflected): URL에 포함된 스크립트가 응답에 반영·실행. 비영구적.\n저장형(Stored): 스크립트가 DB에 저장 → 조회 시 실행. 영구적, 더 위험.\nDOM 기반: 서버를 거치지 않고 클라이언트 DOM 조작으로 발생'},
+  {id:'a2',cat:'app',cn:'어플리케이션보안',q:'SQL Injection 원리와 방어 방법은?',a:'원리: 입력값에 SQL 구문 삽입 → 쿼리 구조 변경 → 인증 우회, 데이터 탈취\n\n방어:\n① Prepared Statement(파라미터 바인딩)\n② 입력값 유효성 검증\n③ 저장 프로시저 사용\n④ 최소 권한 DB 계정\n⑤ WAF 적용'},
+  {id:'a3',cat:'app',cn:'어플리케이션보안',q:'DNS 캐시 오염(Cache Poisoning)이란?',a:'공격자가 DNS 리졸버 캐시에 위조된 응답 삽입 → 사용자를 악성 사이트로 유도\n\n대응: DNSSEC(DNS 응답 전자서명), 랜덤 포트/트랜잭션ID 사용, 캐시 TTL 단축'},
+  {id:'a4',cat:'app',cn:'어플리케이션보안',q:'CSRF 공격이란 무엇이며 방어 방법은?',a:'인증된 사용자의 세션을 이용해 의도하지 않은 요청을 서버에 전송\n\n방어:\n① CSRF 토큰 사용\n② SameSite 쿠키 속성\n③ Referer 검증\n④ 이중 쿠키 제출 패턴'},
+  {id:'a5',cat:'app',cn:'어플리케이션보안',q:'SSL/TLS 핸드셰이크 과정을 순서대로 설명하시오.',a:'1. Client Hello (지원 암호화 스위트, 난수)\n2. Server Hello (선택 암호화 스위트, 인증서, 난수)\n3. 클라이언트 서버 인증서 검증\n4. Client Key Exchange (Pre-master secret 전송)\n5. 양쪽 세션키 생성\n6. Change Cipher Spec → Finished (암호화 통신 시작)'},
+  {id:'m1',cat:'mgmt',cn:'정보보안관리',q:'정보보안 3대 요소 CIA Triad를 설명하시오.',a:'기밀성(Confidentiality): 인가된 자만 정보에 접근\n무결성(Integrity): 인가되지 않게 변조되지 않음\n가용성(Availability): 인가된 자가 필요 시 항상 접근 가능\n\n추가: 인증성(Authentication), 부인방지(Non-repudiation)'},
+  {id:'m2',cat:'mgmt',cn:'정보보안관리',q:'위험관리 프로세스 단계를 설명하시오.',a:'1. 자산 식별\n2. 위협 식별\n3. 취약점 식별\n4. 위험 평가/분석 (위험 = 자산가치 × 위협 × 취약점)\n5. 위험 대응 (감소/회피/전가/수용)\n6. 잔여위험 수용 및 모니터링'},
+  {id:'m3',cat:'mgmt',cn:'정보보안관리',q:'BCP와 BIA의 관계는?',a:'BIA(Business Impact Analysis)\n: 재해 시 업무 중단 영향도·복구 우선순위 분석\n→ RTO(목표복구시간)·RPO(목표복구시점) 도출\n\nBCP(업무연속성계획)\n: BIA 결과를 바탕으로 업무 연속성 유지 종합 계획\n→ BIA가 BCP의 핵심 입력값'},
+  {id:'m4',cat:'mgmt',cn:'정보보안관리',q:'정량적·정성적 위험분석 방법론의 차이는?',a:'정량적: 금액/수치로 계산. ALE = SLE × ARO. 객관적이나 측정 어려움\n정성적: 전문가 판단으로 H/M/L 분류. 주관적이나 적용 쉬움\n혼합형: 두 방법을 함께 사용 (현실적 접근)'},
+  {id:'l1',cat:'law',cn:'보안법규',q:'개인정보의 정의와 처리 원칙 3가지는?',a:'정의: 살아 있는 개인에 관한 정보로 개인을 알아볼 수 있는 정보\n\n처리원칙:\n① 목적 명확화·최소 수집\n② 수집 목적 범위 내 이용\n③ 정확성·최신성 유지\n④ 처리 방침 공개\n⑤ 정보 주체 권리 보장'},
+  {id:'l2',cat:'law',cn:'보안법규',q:'개인정보 안전성 확보조치 기준 주요 내용은?',a:'① 내부관리계획 수립·시행\n② 접근 권한 관리(최소 권한)\n③ 접근통제 시스템 설치\n④ 비밀번호 암호화 저장\n⑤ 접속기록 보관(6개월 이상)\n⑥ 보안프로그램 설치·운영\n⑦ 물리적 안전조치\n⑧ 개인정보 암호화 전송'},
+  {id:'l3',cat:'law',cn:'보안법규',q:'ISMS-P와 ISMS 인증의 차이점은?',a:'ISMS: 정보보호 관리체계 인증\n- 16개 분야 102개 통제항목\n- 일정 규모 이상 의무대상\n\nISMS-P: ISMS + 개인정보보호 통합 인증\n- 22개 분야 (개인정보 항목 추가)\n- 자발적 취득 권고\n\n공통: 3년 유효, 연 1회 사후심사'},
+  {id:'l4',cat:'law',cn:'보안법규',q:'데이터 3법의 구성과 핵심 개정 내용은?',a:'① 개인정보보호법: 가명정보 도입, 데이터 활용 확대\n② 정보통신망법: 개인정보 조항 → 개인정보보호법 이관\n③ 신용정보법: 금융분야 마이데이터 산업 도입\n\n공통 핵심: 가명정보 활용, 결합 전문기관 제도, 개인정보보호위원회 독립'},
+];
+
+// ══ STATE ══
+let doneLec  = JSON.parse(localStorage.getItem('pwa_lec')  || '[]');
+let doneCard = JSON.parse(localStorage.getItem('pwa_card') || '[]');
+let examDate = localStorage.getItem('pwa_exam') || '';
+let fcFilter = 'all';
+
+// ══ BOOT ══
+document.addEventListener('DOMContentLoaded', () => {
+  buildDays();
+  buildLecGrid();
+  buildCards();
+  updateAll();
+  if (examDate) {
+    document.getElementById('examDateInput').value = examDate;
+    calcDday(examDate);
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+});
+
+// ══ SCREEN NAV ══
+function goScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('scrollWrap').scrollTop = 0;
+}
+
+// ══ D-DAY ══
+function toggleDateInput() {
+  const chip = document.getElementById('ddayChip');
+  const wrap = document.getElementById('dateInputWrap');
+  const showing = wrap.classList.contains('show');
+  chip.style.display = showing ? '' : 'none';
+  wrap.classList.toggle('show');
+}
+function onDateChange(val) {
+  examDate = val;
+  localStorage.setItem('pwa_exam', val);
+  calcDday(val);
+  toggleDateInput();
+}
+function calcDday(d) {
+  if (!d) return;
+  const diff = Math.ceil((new Date(d) - new Date(new Date().setHours(0,0,0,0))) / 86400000);
+  const el = document.getElementById('ddayNum');
+  el.textContent = diff > 0 ? 'D-'+diff : diff === 0 ? 'D-Day' : 'D+'+Math.abs(diff);
+  document.getElementById('ddayChip').querySelector('.dday-label').textContent = '시험일까지';
+}
+
+// ══ DAY PLANS ══
+function buildDays() {
+  const list = document.getElementById('dayList');
+  list.innerHTML = '';
+  DAYS.forEach(p => {
+    const phClass = ['','pt1','pt2','pt3'][p.ph];
+    const phLabel = ['','완강','기출','최종'][p.ph];
+    const sub = p.r ? `${p.r[0]}~${p.r[1]}강` : '기출·복습';
+    const tasks = p.tasks.map((t,i) => {
+      const tag = t.includes('강의')||t.includes('수강') ? ['tt-l','LEC'] :
+                  t.includes('기출')||t.includes('문제')||t.includes('오답') ? ['tt-q','QUIZ'] :
+                  t.includes('카드')||t.includes('키워드')||t.includes('암기') ? ['tt-c','CARD'] : ['tt-r','REV'];
+      const checked = localStorage.getItem(`t_${p.d}_${i}`) === '1';
+      return `<div class="task-item">
+        <input type="checkbox" class="task-cb" ${checked?'checked':''} onchange="saveTask(${p.d},${i},this.checked)">
+        <span class="task-tag ${tag[0]}">${tag[1]}</span>
+        <span class="task-text">${t}</span>
+      </div>`;
+    }).join('');
+    list.innerHTML += `
+    <div class="day-item" id="di_${p.d}">
+      <div class="day-head" onclick="toggleDay(${p.d})">
+        <div class="day-head-left">
+          <span class="day-num-badge">D${p.d}</span>
+          <span class="day-title-text">${p.t}</span>
+        </div>
+        <span class="day-phase-tag ${phClass}">${phLabel}</span>
+        <span class="chevron">›</span>
+      </div>
+      <div class="day-body">${tasks}</div>
+    </div>`;
+  });
+}
+function toggleDay(d) {
+  document.getElementById('di_'+d).classList.toggle('open');
+}
+function saveTask(d,i,v) {
+  localStorage.setItem(`t_${d}_${i}`, v?'1':'0');
+}
+
+// ══ LECTURE ══
+function buildLecGrid() {
+  const grid = document.getElementById('lecGrid');
+  grid.innerHTML = '';
+  for (let i=1; i<=139; i++) {
+    const c = document.createElement('div');
+    c.className = 'lec-cell' + (doneLec.includes(i) ? ' done' : '');
+    c.textContent = i;
+    c.onclick = () => toggleLec(i, c);
+    grid.appendChild(c);
+  }
+}
+function toggleLec(n, el) {
+  if (doneLec.includes(n)) {
+    doneLec = doneLec.filter(x=>x!==n);
+    el.classList.remove('done');
+  } else {
+    doneLec.push(n);
+    el.classList.add('done');
+  }
+  localStorage.setItem('pwa_lec', JSON.stringify(doneLec));
+  updateAll();
+}
+function markNextChunk() {
+  let cnt=0;
+  for (let i=1; i<=139 && cnt<9; i++) {
+    if (!doneLec.includes(i)) { doneLec.push(i); cnt++; }
+  }
+  localStorage.setItem('pwa_lec', JSON.stringify(doneLec));
+  buildLecGrid();
+  updateAll();
+  showToast(`오늘 목표 ${cnt}강 체크 완료!`);
+}
+function clearLec() {
+  if (!confirm('강의 진도를 초기화할까요?')) return;
+  doneLec = [];
+  localStorage.setItem('pwa_lec', JSON.stringify(doneLec));
+  buildLecGrid();
+  updateAll();
+}
+
+// ══ FLASH CARDS ══
+function buildCards() {
+  const list = document.getElementById('fcList');
+  list.innerHTML = '';
+  const filtered = fcFilter === 'all' ? CARDS : CARDS.filter(c=>c.cat===fcFilter);
+  const groups = {};
+  filtered.forEach(c => { if(!groups[c.cn]) groups[c.cn]=[]; groups[c.cn].push(c); });
+  const colors = {'네트워크보안':'#e84a6a','시스템보안':'#4a9de8','어플리케이션보안':'#e8c84a','정보보안관리':'#4ae8a0','보안법규':'#b44ae8'};
+  Object.entries(groups).forEach(([cn,cards]) => {
+    const col = colors[cn]||'#fff';
+    const doneN = cards.filter(c=>doneCard.includes(c.id)).length;
+    let html = `<div class="fc-section">
+      <div class="fc-section-head">
+        <div class="fc-dot" style="background:${col}"></div>
+        <span class="fc-cat-name">${cn}</span>
+        <span class="fc-progress-text">${doneN}/${cards.length}</span>
+      </div>`;
+    cards.forEach(c => {
+      const done = doneCard.includes(c.id);
+      const aHTML = c.a.replace(/\n/g,'<br>');
+      html += `<div class="flash-card ${done?'memorized':''}" id="fc_${c.id}">
+        <div class="fc-front" onclick="toggleFC('${c.id}')">
+          <div class="fc-status-dot" style="background:${done?'var(--green)':'var(--muted)'}"></div>
+          <div class="fc-q">${c.q}</div>
+        </div>
+        <div class="fc-tap-hint" onclick="toggleFC('${c.id}')">탭하여 정답 보기 ▾</div>
+        <div class="fc-answer" id="fca_${c.id}">
+          <div class="fc-answer-inner">
+            <div class="fc-a">${aHTML}</div>
+            <div class="fc-actions">
+              <button class="fc-btn-done" onclick="markCard('${c.id}',true)">✅ 암기완료</button>
+              <button class="fc-btn-redo" onclick="markCard('${c.id}',false)">🔄 다시보기</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+    list.innerHTML += html;
+  });
+}
+function toggleFC(id) {
+  document.getElementById('fc_'+id).classList.toggle('open');
+}
+function markCard(id, done) {
+  if (done && !doneCard.includes(id)) doneCard.push(id);
+  else if (!done) doneCard = doneCard.filter(x=>x!==id);
+  localStorage.setItem('pwa_card', JSON.stringify(doneCard));
+  updateAll();
+  buildCards();
+  showToast(done ? '✅ 암기완료!' : '🔄 다시보기 목록으로');
+}
+function filterFC(f, btn) {
+  fcFilter = f;
+  document.querySelectorAll('.fc-filt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildCards();
+}
+
+// ══ UPDATE ALL STATS ══
+function updateAll() {
+  const ld = doneLec.length, lp = Math.round(ld/139*100);
+  const cd = doneCard.length, cp = Math.round(cd/CARDS.length*100);
+  document.getElementById('d_lecDone').textContent = ld;
+  document.getElementById('d_cardDone').textContent = cd;
+  document.getElementById('d_lecPct').textContent = lp+'%';
+  document.getElementById('d_cardPct').textContent = cp+'%';
+  document.getElementById('d_lecBar').style.width = lp+'%';
+  document.getElementById('d_cardBar').style.width = cp+'%';
+  document.getElementById('l_done').textContent = ld;
+  document.getElementById('l_remain').textContent = 139-ld;
+  document.getElementById('l_pct').textContent = lp+'%';
+  document.getElementById('l_label').textContent = ld+' / 139강';
+  document.getElementById('l_pct2').textContent = lp+'%';
+  document.getElementById('l_bar').style.width = lp+'%';
+}
+
+// ══ TOAST ══
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>
